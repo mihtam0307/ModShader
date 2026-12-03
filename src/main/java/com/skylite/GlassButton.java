@@ -21,8 +21,9 @@ public class GlassButton extends Button {
         return this;
     }
 
+    // 1.21.11: renderWidget bị final, nút phải override renderContents
     @Override
-    public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void renderContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         final int x = getX();
         final int y = getY();
         final int w = getWidth();

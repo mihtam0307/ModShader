@@ -52,7 +52,7 @@ public class SkyLiteScreen extends Screen {
         panelW = COL_W * 2 + GAP + 20;
         panelH = this.height - 8;
 
-        this.addRenderableWidget(new StringWidget(0, 10, this.width, 12, this.title, this.font).alignCenter());
+        this.addRenderableWidget(new StringWidget(0, 10, this.width, 12, this.title, this.font));
 
         // Hàng mức đồ hoạ định sẵn
         final int current = cfg.detectPreset();
@@ -86,7 +86,7 @@ public class SkyLiteScreen extends Screen {
         // Ghi chú + nút Xong
         final int doneY = this.height - 26;
         this.addRenderableWidget(new StringWidget(0, doneY - 14, this.width, 10,
-                Component.translatable("skylite.menu.reload").withStyle(ChatFormatting.GRAY), this.font).alignCenter());
+                Component.translatable("skylite.menu.reload").withStyle(ChatFormatting.GRAY), this.font));
         this.addRenderableWidget(new GlassButton(this.width / 2 - 100, doneY, 200, 20,
                 Component.translatable("skylite.menu.done"), b -> this.onClose()));
     }

@@ -1,0 +1,100 @@
+{
+  "period_ticks": 24000,
+  "tracks": {
+    "minecraft:visual/star_brightness": {
+      "modifier": "maximum",
+      "keyframes": [
+        {
+          "ticks": 92,
+          "value": 0.0703
+        },
+        {
+          "ticks": 627,
+          "value": 0.0
+        },
+        {
+          "ticks": 11373,
+          "value": 0.0
+        },
+        {
+          "ticks": 11732,
+          "value": 0.0304
+        },
+        {
+          "ticks": 11959,
+          "value": 0.0836
+        },
+        {
+          "ticks": 12399,
+          "value": 0.2717
+        },
+        {
+          "ticks": 12729,
+          "value": 0.4902
+        },
+        {
+          "ticks": 13228,
+          "value": 0.95
+        },
+        {
+          "ticks": 22772,
+          "value": 0.95
+        },
+        {
+          "ticks": 23032,
+          "value": 0.6916
+        },
+        {
+          "ticks": 23356,
+          "value": 0.4275
+        },
+        {
+          "ticks": 23758,
+          "value": 0.1919
+        }
+      ]
+    },
+    "minecraft:visual/sky_color": {
+      "modifier": "add",
+      "keyframes": [
+        {
+          "ticks": 133,
+          "value": "#000000"
+        },
+        {
+          "ticks": 11867,
+          "value": "#000000"
+        },
+        {
+          "ticks": 13670,
+          "value": "#060b24"
+        },
+        {
+          "ticks": 22330,
+          "value": "#060b24"
+        }
+      ]
+    },
+    "minecraft:visual/fog_color": {
+      "modifier": "add",
+      "keyframes": [
+        {
+          "ticks": 133,
+          "value": "#000000"
+        },
+        {
+          "ticks": 11867,
+          "value": "#000000"
+        },
+        {
+          "ticks": 13670,
+          "value": "#050916"
+        },
+        {
+          "ticks": 22330,
+          "value": "#050916"
+        }
+      ]
+    }
+  }
+}

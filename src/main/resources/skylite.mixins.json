@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.skylite.mixin",
+  "plugin": "com.skylite.mixin.SkyLiteMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "SodiumShaderParserMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

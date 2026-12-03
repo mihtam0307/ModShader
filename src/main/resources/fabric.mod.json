@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "skylite",
+  "version": "${version}",
+  "name": "SkyLite",
+  "description": "Bầu trời, sương mù, mây khối 3D có bóng, sao ban đêm theo từng biome + menu bật/tắt (/skylite). Đẹp nhưng ít giảm FPS, chạy OpenGL.",
+  "authors": [
+    "You"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.skylite.SkyLite"
+    ],
+    "client": [
+      "com.skylite.SkyLiteClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "skylite.mixins.json"
+  ],
+  "suggests": {
+    "sodium": "*"
+  }
+}

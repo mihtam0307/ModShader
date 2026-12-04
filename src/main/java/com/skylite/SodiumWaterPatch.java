@@ -97,12 +97,13 @@ public final class SodiumWaterPatch {
      * Chèn hiệu ứng mặt nước vào fragment shader. Chỉ gọi khi vertex cũng được patch (patchVertex).
      * strength: 1.0 = mặc định, 0.5 = nhẹ, 2.0 = mạnh (tối đa 2).
      */
-    public static String patchFragment(String src, float strength, boolean underwaterFx) {
+    public static String patchFragment(String src, float strength, boolean shineFx, boolean underwaterFx) {
         if (!isTerrainFragment(src) || src.contains("SKYLITE_SHINE")) {
             return src;
         }
         String sh = num(Math.max(0f, Math.min(strength, 2f)));
         String uw = underwaterFx ? "true" : "false";
+        String sf = shineFx ? "true" : "false";
         String code = FS_COLOR + "\n"
                 + "// SKYLITE_SHINE\n"
                 + "{\n"
@@ -110,6 +111,7 @@ public final class SodiumWaterPatch {
                 + "    const float K = 0.39269908; // 2*pi/16\n"
                 + "    const float W = 0.10471976; // 2*pi/60\n"
                 + "    const bool SL_UNDER_FX = " + uw + ";\n"
+                + "    const bool SL_SHINE_FX = " + sf + ";\n"
                 + "    float slMask = smoothstep(0.85, 1.0, v_SkyWater.x);\n"
                 + "    // camera dang duoi nuoc: suong ngan + mau suong xanh toi (nuoc). Suy ra tu uniform suong nen khong can them uniform.\n"
                 + "    float slLumF = dot(u_FogColor.rgb, vec3(0.30, 0.59, 0.11));\n"
@@ -144,7 +146,7 @@ public final class SodiumWaterPatch {
                 + "                color.a = mix(color.a, 1.0, slTir * slMask);\n"
                 + "                color.rgb += vec3(0.03, 0.08, 0.10) * (1.0 - slTir) * slMask * min(SH, 1.5);\n"
                 + "            }\n"
-                + "        } else {\n"
+                + "        } else if (SL_SHINE_FX) {\n"
                 + "            float slF = 0.04 + 0.96 * pow(1.0 - slCos, 4.0);\n"
                 + "            vec3 slR = reflect(slV, slN);\n"
                 + "            float slUp = clamp(abs(slR.y), 0.0, 1.0);\n"

@@ -30,16 +30,23 @@ public class GlassButton extends Button {
         final int h = getHeight();
         final boolean hot = isHoveredOrFocused();
 
-        int fill = hot ? 0x55FFFFFF : 0x2CFFFFFF;
-        if (selected) {
+        final boolean enabled = this.active;
+        int fill = hot && enabled ? 0x55FFFFFF : 0x2CFFFFFF;
+        if (selected && enabled) {
             fill = hot ? 0x6670C8FF : 0x4A58B8F0;
+        }
+        if (!enabled) {
+            fill = 0x18FFFFFF;
         }
         g.fill(x, y, x + w, y + h, fill);
         g.fill(x + 1, y + 1, x + w - 1, y + 2, selected ? 0x88FFFFFF : 0x55FFFFFF);
         g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 0x22000000);
         int border = selected ? 0xDD9FE8FF : (hot ? 0xAAFFFFFF : 0x66FFFFFF);
+        if (!enabled) {
+            border = 0x33FFFFFF;
+        }
         g.renderOutline(x, y, w, h, border);
 
-        g.drawCenteredString(Minecraft.getInstance().font, getMessage(), x + w / 2, y + (h - 8) / 2, 0xFFFFFFFF);
+        g.drawCenteredString(Minecraft.getInstance().font, getMessage(), x + w / 2, y + (h - 8) / 2, enabled ? 0xFFFFFFFF : 0xFF808080);
     }
 }

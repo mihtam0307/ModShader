@@ -1,4 +1,4 @@
-# SkyLite 0.6.0 – trời / sương / mây / nước / ánh sáng / màu cỏ / sao ban đêm + menu bật tắt (xem TOM-TAT-0.6.0.md)
+# SkyLite 0.10.0 – trời / sương / mây / nước / ánh sáng / màu cỏ / sao ban đêm + menu bật tắt (xem TOM-TAT-0.10.0.md)
 
 Mục tiêu: **đẹp nhưng ít giảm FPS**.
 Cách làm: ghi màu vào dữ liệu biome lúc load (Fabric Biome Modification API,
@@ -8,9 +8,9 @@ Không Mixin, không thêm pass vẽ, không code chạy mỗi frame, chỉ dùn
 ## Cách build
 
 **GitHub tự build:** push lên GitHub → tab **Actions** → chạy mới nhất → mục **Artifacts** → tải `Artifacts`
-(trong đó có `skylite-0.8.0.jar`; bỏ file `-sources.jar`).
+(trong đó có `skylite-0.10.0.jar`; bỏ file `-sources.jar`).
 
-**Build trên máy:** cần JDK 25, chạy `./gradlew build` → file mod ở `build/libs/skylite-0.8.0.jar`.
+**Build trên máy:** cần JDK 25, chạy `./gradlew build` → file mod ở `build/libs/skylite-0.10.0.jar`.
 
 Bỏ jar + Fabric API vào thư mục mods.
 
@@ -55,7 +55,7 @@ Giờ sao làm bằng timeline riêng `data/skylite/timeline/night_sky.json`, g�
 - Muốn sao sáng hơn/tối hơn: sửa hệ số trong `star_brightness` (file nằm trong jar, hoặc làm data pack riêng).
 
 ### Shader (pack dựng sẵn trong jar, mặc định BẬT)
-`resourcepacks/skylite_shaders` – bật/tắt ở Options → Resource Packs → "SkyLite Shaders".
+(từ 0.10.0 shader tách thành các pack `skylite_sky`, `skylite_clouds`, `skylite_stars`, `skylite_water_m1..m7`; bật/tắt ở menu `/skylite`, xem TOM-TAT-0.10.0.md).
 Ghi đè đúng 4 file vanilla 1.21.11 (đã kiểm tra tên + nội dung gốc, và biên dịch GLSL sạch):
 - `rendertype_clouds.vsh/.fsh`: mây dày hơn (THICKNESS 1.5), mặt trên ấm, mặt hông/đáy ngả xanh (bóng đổ), hông tối dần
   xuống đáy, ban đêm có ánh trăng xanh nhẹ, mây xa hoà vào màu sương chân trời.

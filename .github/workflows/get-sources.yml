@@ -2,6 +2,7 @@ name: Get Minecraft sources
 
 # Chạy tay: tab Actions -> "Get Minecraft sources" -> Run workflow.
 # Chỉ giải mã mã nguồn Minecraft (genSources), KHÔNG biên dịch SkyLite nên không bị ảnh hưởng nếu SkyLite đang lỗi build.
+# Bản mới: lấy thêm nhóm lớp cho hậu kỳ (PostChain, GameRenderer, LevelRenderer...), PackRepository, Options, Level.
 on:
   workflow_dispatch:
 
@@ -24,19 +25,38 @@ jobs:
       - name: Collect files
         run: |
           mkdir -p out
+          FOUND=0
           for J in $(find ~/.gradle "$GITHUB_WORKSPACE/.gradle" -name '*-sources.jar' 2>/dev/null); do
-            for C in SkyRenderer CloudRenderer; do
-              if unzip -p "$J" "net/minecraft/client/renderer/$C.java" > "/tmp/$C.java" 2>/dev/null && [ -s "/tmp/$C.java" ]; then
-                cp "/tmp/$C.java" "out/$C.java"
-                echo "found $C in $J"
-              fi
-            done
+            if unzip -l "$J" 2>/dev/null | grep -q "net/minecraft/client/renderer/CloudRenderer.java"; then
+              echo "Minecraft sources: $J"
+              FOUND=1
+              unzip -qo "$J" \
+                'net/minecraft/client/renderer/*.java' \
+                'net/minecraft/client/renderer/fog/*' \
+                'net/minecraft/client/Minecraft.java' \
+                'net/minecraft/client/Options.java' \
+                'net/minecraft/client/Camera.java' \
+                'net/minecraft/client/DeltaTracker*' \
+                'net/minecraft/client/gui/Gui.java' \
+                'net/minecraft/client/multiplayer/ClientLevel.java' \
+                'net/minecraft/client/resources/language/*' \
+                'net/minecraft/server/packs/repository/*' \
+                'net/minecraft/world/level/Level.java' \
+                'net/minecraft/world/attribute/*' \
+                'net/minecraft/world/clock/*' \
+                'net/minecraft/world/timeline/*' \
+                'com/mojang/blaze3d/*' \
+                -d out/src 2>/dev/null || true
+            fi
           done
+          [ "$FOUND" = "1" ] || echo "KHONG tim thay sources jar cua Minecraft"
           cp build.gradle out/ 2>/dev/null || true
           cp gradle.properties out/ 2>/dev/null || true
-          ls -l out
+          echo "So file Java: $(find out -name '*.java' | wc -l)"
+          du -sh out
+          ls out out/src 2>/dev/null | head -30
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mc-sources
+          name: mc-sources-full
           path: out

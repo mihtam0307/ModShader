@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.attribute.modifier.ColorModifier;
@@ -36,6 +37,9 @@ public class SkyLite implements ModInitializer {
         final SkyLiteConfig cfg = SkyLiteConfig.load();
         config = cfg;
 
+        // [v0.10] Điều kiện nạp timeline (màu đêm / bình minh-hoàng hôn) theo config + công tắc tổng.
+        ResourceConditions.register(FeatureCondition.TYPE);
+
         BiomeModifications
                 .create(Identifier.fromNamespaceAndPath(MOD_ID, "biome_palette"))
                 .add(ModificationPhase.POST_PROCESSING, BiomeSelectors.foundInOverworld(), (selection, modification) -> {
@@ -46,28 +50,28 @@ public class SkyLite implements ModInitializer {
                     var attrs = modification.getAttributes();
                     var fx = modification.getEffects();
 
-                    if (cfg.sky) {
+                    if (cfg.on(cfg.sky)) {
                         attrs.set(EnvironmentAttributes.SKY_COLOR, p.sky());
                     }
-                    if (cfg.fog) {
+                    if (cfg.on(cfg.fog)) {
                         attrs.set(EnvironmentAttributes.FOG_COLOR, p.fog());
                     }
-                    if (cfg.clouds) {
+                    if (cfg.on(cfg.clouds)) {
                         attrs.set(EnvironmentAttributes.CLOUD_COLOR, p.cloud() | CLOUD_ALPHA);
                     }
-                    if (cfg.water && p.water() >= 0) {
+                    if (cfg.on(cfg.water) && p.water() >= 0) {
                         fx.setWaterColor(p.water());
                         attrs.set(EnvironmentAttributes.WATER_FOG_COLOR, p.waterFog());
                         attrs.set(EnvironmentAttributes.WATER_FOG_END_DISTANCE, p.waterFogEnd());
                     }
-                    if (cfg.light && p.light() >= 0) {
+                    if (cfg.on(cfg.light) && p.light() >= 0) {
                         // Nhân (không ghi đè) để timeline ngày/đêm vẫn hoạt động.
                         attrs.setModifier(EnvironmentAttributes.SKY_LIGHT_COLOR, ColorModifier.MULTIPLY_RGB, p.light());
                     }
-                    if (cfg.fogDistance && p.fogEnd() > 0f) {
+                    if (cfg.on(cfg.fogDistance) && p.fogEnd() > 0f) {
                         attrs.set(EnvironmentAttributes.FOG_END_DISTANCE, p.fogEnd());
                     }
-                    if (cfg.biomeTint) {
+                    if (cfg.on(cfg.biomeTint)) {
                         if (p.grass() >= 0) {
                             fx.setGrassColor(p.grass());
                         }
@@ -77,7 +81,7 @@ public class SkyLite implements ModInitializer {
                     }
                 });
 
-        if (cfg.cloudHeight > 0f) {
+        if (cfg.enabled && cfg.cloudHeight > 0f) {
             BiomeModifications
                     .create(Identifier.fromNamespaceAndPath(MOD_ID, "cloud_height"))
                     .add(ModificationPhase.POST_PROCESSING, BiomeSelectors.foundInOverworld(), (selection, modification) ->
@@ -89,7 +93,7 @@ public class SkyLite implements ModInitializer {
         // nên ghi đè kết quả => nhân độ sáng sao ở biome không có tác dụng. Giờ làm bằng timeline trong
         // data/skylite/timeline/night_sky.json (gắn vào tag data/minecraft/tags/timeline/in_overworld.json).
 
-        LOGGER.info("[SkyLite] OK sky={} fog={} clouds={} water={} light={} biomeTint={} fogDistance={} cloudHeight={}",
-                cfg.sky, cfg.fog, cfg.clouds, cfg.water, cfg.light, cfg.biomeTint, cfg.fogDistance, cfg.cloudHeight);
+        LOGGER.info("[SkyLite] OK enabled={} sky={} fog={} clouds={} water={} light={} biomeTint={} fogDistance={} cloudHeight={}",
+                cfg.enabled, cfg.sky, cfg.fog, cfg.clouds, cfg.water, cfg.light, cfg.biomeTint, cfg.fogDistance, cfg.cloudHeight);
     }
 }

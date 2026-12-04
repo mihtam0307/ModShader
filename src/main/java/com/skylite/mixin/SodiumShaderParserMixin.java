@@ -19,18 +19,21 @@ public abstract class SodiumShaderParserMixin {
             remap = false)
     private static String skylite$waterWaves(String source) {
         var cfg = SkyLite.config();
-        if (!cfg.waterWaves) {
+        final boolean waves = cfg.on(cfg.waterWaves);
+        final boolean shine = cfg.on(cfg.waterShine);
+        final boolean under = cfg.on(cfg.waterUnder);
+        if (!(waves || shine || under)) {
             return source;
         }
         if (SodiumWaterPatch.isTerrainVertex(source)) {
-            String patched = SodiumWaterPatch.patchVertex(source, cfg.waveStrength);
+            // Vertex luôn cần nhận ra đỉnh nước (cho lấp lánh/dưới nước); biên độ sóng = 0 khi tắt sóng.
+            String patched = SodiumWaterPatch.patchVertex(source, waves ? cfg.waveStrength : 0f);
             SkyLite.LOGGER.info("[SkyLite] Da chen song nuoc vao shader terrain (vertex) cua Sodium");
             return patched;
         }
-        // Fragment dung bien do vertex gui sang => chi patch khi vertex cung duoc patch (waterWaves bat).
-        if (cfg.waterShine && SodiumWaterPatch.isTerrainFragment(source)) {
-            String patched = SodiumWaterPatch.patchFragment(source, cfg.shineStrength, cfg.waterUnder);
-            SkyLite.LOGGER.info("[SkyLite] Da chen nuoc lap lanh vao shader terrain (fragment) cua Sodium");
+        if ((shine || under) && SodiumWaterPatch.isTerrainFragment(source)) {
+            String patched = SodiumWaterPatch.patchFragment(source, cfg.shineStrength, shine, under);
+            SkyLite.LOGGER.info("[SkyLite] Da chen nuoc lap lanh / duoi nuoc vao shader terrain (fragment) cua Sodium");
             return patched;
         }
         return source;

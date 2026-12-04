@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "skylite:feature",
+      "feature": "night_sky"
+    }
+  ],
   "period_ticks": 24000,
   "tracks": {
     "minecraft:visual/star_brightness": {

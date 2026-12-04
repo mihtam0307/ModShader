@@ -11,6 +11,8 @@ import java.nio.file.Path;
 
 /** Bật/tắt từng phần. File: config/skylite.json (tự tạo lần chạy đầu). */
 public final class SkyLiteConfig {
+    /** [v0.10] Công tắc tổng: TẮT = tắt toàn bộ hiệu ứng của mod (màu, giờ, shader, nước). Menu: nút "Mod SkyLite". */
+    public boolean enabled = true;
     public boolean sky = true;
     public boolean fog = true;
     public boolean clouds = true;
@@ -34,6 +36,30 @@ public final class SkyLiteConfig {
     public float shineStrength = 1.0f;
     /** [v0.8] Hiệu ứng dưới nước (Sodium): nhìn lên mặt nước từ dưới thấy gương/cửa sổ trời + ánh sáng nhảy (caustics). Cần waterShine bật. */
     public boolean waterUnder = true;
+    /** [v0.10] Shader chuyển màu đỉnh trời -> chân trời (pack skylite_sky). Cần khởi động lại game. */
+    public boolean skyGradient = true;
+    /** [v0.10] Shader mây khối (pack skylite_clouds). Cần khởi động lại game. */
+    public boolean cloudShader = true;
+    /** [v0.10] Shader sao ban đêm (pack skylite_stars). Cần khởi động lại game. */
+    public boolean starShader = true;
+    /** [v0.10] Màu đêm (timeline night_sky). Cần vào lại thế giới. */
+    public boolean nightSky = true;
+    /** [v0.10] Bình minh / hoàng hôn (timeline sky_glow). Cần vào lại thế giới. */
+    public boolean dayGlow = true;
+
+    /** [v0.10] Công tắc thực tế của một tính năng: tắt mod thì mọi tính năng đều tắt. */
+    public boolean on(boolean feature) {
+        return enabled && feature;
+    }
+
+    /** [v0.10] Dùng cho điều kiện file dữ liệu (FeatureCondition): tên tính năng trong JSON. */
+    public boolean isFeatureEnabled(String name) {
+        return switch (name) {
+            case "night_sky" -> on(nightSky);
+            case "day_glow" -> on(dayGlow);
+            default -> false;
+        };
+    }
 
     // ---------- [v0.7] Mức đồ hoạ định sẵn ----------
     public static final int PRESET_LOW = 0;
@@ -44,9 +70,10 @@ public final class SkyLiteConfig {
     public static final int PRESET_CUSTOM = -1;
 
     /**
-     * Áp dụng mức định sẵn (chỉ đổi các tính năng đang có; độ cao mây giữ nguyên).
-     * Yếu: chỉ màu trời/sương/mây/nước. Vừa: + ánh sáng, màu cỏ/lá, sóng nước nhẹ.
-     * Cao: sóng nước + lấp lánh + hiệu ứng dưới nước (mặc định). Rất Cao: sóng và lấp lánh mạnh hơn.
+     * Áp dụng mức định sẵn (không đổi công tắc tổng "enabled" và độ cao mây).
+     * Yếu: chỉ màu trời/sương/mây/nước + màu theo giờ (dữ liệu, không tốn FPS), không shader.
+     * Vừa: + ánh sáng, màu cỏ/lá, 3 shader trời/mây/sao, sóng nước nhẹ.
+     * Cao: + nước lấp lánh + hiệu ứng dưới nước (mặc định). Rất Cao: sóng và lấp lánh mạnh hơn.
      */
     public void applyPreset(int preset) {
         sky = true;
@@ -54,10 +81,15 @@ public final class SkyLiteConfig {
         clouds = true;
         water = true;
         fogDistance = false;
+        nightSky = true;
+        dayGlow = true;
         switch (preset) {
             case PRESET_LOW -> {
                 light = false;
                 biomeTint = false;
+                skyGradient = false;
+                cloudShader = false;
+                starShader = false;
                 waterWaves = false;
                 waterShine = false;
                 waterUnder = false;
@@ -67,6 +99,9 @@ public final class SkyLiteConfig {
             case PRESET_MEDIUM -> {
                 light = true;
                 biomeTint = true;
+                skyGradient = true;
+                cloudShader = true;
+                starShader = true;
                 waterWaves = true;
                 waterShine = false;
                 waterUnder = false;
@@ -76,6 +111,9 @@ public final class SkyLiteConfig {
             case PRESET_HIGH -> {
                 light = true;
                 biomeTint = true;
+                skyGradient = true;
+                cloudShader = true;
+                starShader = true;
                 waterWaves = true;
                 waterShine = true;
                 waterUnder = true;
@@ -85,6 +123,9 @@ public final class SkyLiteConfig {
             case PRESET_ULTRA -> {
                 light = true;
                 biomeTint = true;
+                skyGradient = true;
+                cloudShader = true;
+                starShader = true;
                 waterWaves = true;
                 waterShine = true;
                 waterUnder = true;
@@ -104,6 +145,8 @@ public final class SkyLiteConfig {
             if (sky == probe.sky && fog == probe.fog && clouds == probe.clouds && water == probe.water
                     && light == probe.light && biomeTint == probe.biomeTint && fogDistance == probe.fogDistance
                     && waterWaves == probe.waterWaves && waterShine == probe.waterShine && waterUnder == probe.waterUnder
+                    && skyGradient == probe.skyGradient && cloudShader == probe.cloudShader && starShader == probe.starShader
+                    && nightSky == probe.nightSky && dayGlow == probe.dayGlow
                     && Math.abs(waveStrength - probe.waveStrength) < 0.01f
                     && Math.abs(shineStrength - probe.shineStrength) < 0.01f) {
                 return preset;

@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "skylite:feature",
+      "feature": "day_glow"
+    }
+  ],
   "period_ticks": 24000,
   "tracks": {
     "minecraft:visual/cloud_color": {

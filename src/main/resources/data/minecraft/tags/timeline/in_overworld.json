@@ -1,6 +1,6 @@
 {
   "values": [
-    "skylite:night_sky",
-    "skylite:sky_glow"
+    { "id": "skylite:night_sky", "required": false },
+    { "id": "skylite:sky_glow", "required": false }
   ]
 }

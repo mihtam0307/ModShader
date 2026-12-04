@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 /**
  * [v0.3] Menu bật/tắt tính năng. Mở bằng lệnh /skylite.
  * [v0.7] Giao diện kính (Glass) + hàng mức đồ hoạ Yếu / Vừa / Cao / Rất Cao.
+ * [v0.10] Nút công tắc tổng "Mod SkyLite" (tắt = tắt hết hiệu ứng) + 3 trang công tắc riêng từng hiệu ứng.
  * Chữ lấy từ file lang (assets/skylite/lang) nên không phụ thuộc encoding của source.
  */
 public class SkyLiteScreen extends Screen {
@@ -21,8 +22,12 @@ public class SkyLiteScreen extends Screen {
     private static final String[] PRESET_KEYS = {
             "skylite.preset.low", "skylite.preset.medium", "skylite.preset.high", "skylite.preset.ultra"
     };
+    private static final String[] TAB_KEYS = {"skylite.tab.sky", "skylite.tab.cloud", "skylite.tab.water"};
     private static final int COL_W = 150;
     private static final int GAP = 8;
+
+    /** Trang đang xem (giữ lại khi bấm nút làm dựng lại menu). */
+    private static int page = 0;
 
     private final Screen parent;
     private final SkyLiteConfig cfg = SkyLite.config();
@@ -42,52 +47,81 @@ public class SkyLiteScreen extends Screen {
     protected void init() {
         final int leftX = this.width / 2 - COL_W - GAP / 2;
         final int rightX = this.width / 2 + GAP / 2;
-        final int rowH = Math.max(16, Math.min(22, (this.height - 24 - 50) / 7));
+        final int rowH = Math.max(16, Math.min(22, (this.height - 22 - 50) / 6));
         final int btnH = Math.min(20, rowH - 2);
-        final int presetY = 24;
-        final int top = presetY + rowH + 2;
+        final int presetY = 22;
+        final int tabY = presetY + rowH;
+        final int top = tabY + rowH + 2;
 
         panelX = leftX - 10;
         panelY = 4;
         panelW = COL_W * 2 + GAP + 20;
         panelH = this.height - 8;
 
-        this.addRenderableWidget(new StringWidget(0, 10, this.width, 12, this.title, this.font));
+        this.addRenderableWidget(new StringWidget(0, 8, this.width, 12, this.title, this.font));
 
-        // Hàng mức đồ hoạ định sẵn
+        // Hàng mức đồ hoạ định sẵn (khoá khi tắt mod)
         final int current = cfg.detectPreset();
         final int presetW = (COL_W * 2 + GAP - 3 * 4) / 4;
         for (int i = 0; i < PRESET_KEYS.length; i++) {
             final int preset = i;
-            this.addRenderableWidget(new GlassButton(leftX + i * (presetW + 4), presetY, presetW, btnH,
-                    Component.translatable(PRESET_KEYS[i]), b -> {
+            GlassButton b = new GlassButton(leftX + i * (presetW + 4), presetY, presetW, btnH,
+                    Component.translatable(PRESET_KEYS[i]), btn -> {
                 cfg.applyPreset(preset);
                 cfg.save();
                 this.rebuildWidgets();
-            }).setSelected(current == i));
+            }).setSelected(current == i);
+            b.active = cfg.enabled;
+            this.addRenderableWidget(b);
         }
 
-        // Cột trái: các mục theo biome (cần vào lại thế giới)
-        toggle(leftX, top, COL_W, btnH, "skylite.menu.sky", () -> cfg.sky, v -> cfg.sky = v);
-        toggle(leftX, top + rowH, COL_W, btnH, "skylite.menu.fog", () -> cfg.fog, v -> cfg.fog = v);
-        toggle(leftX, top + rowH * 2, COL_W, btnH, "skylite.menu.clouds", () -> cfg.clouds, v -> cfg.clouds = v);
-        toggle(leftX, top + rowH * 3, COL_W, btnH, "skylite.menu.water", () -> cfg.water, v -> cfg.water = v);
-        toggle(leftX, top + rowH * 4, COL_W, btnH, "skylite.menu.light", () -> cfg.light, v -> cfg.light = v);
-        toggle(leftX, top + rowH * 5, COL_W, btnH, "skylite.menu.tint", () -> cfg.biomeTint, v -> cfg.biomeTint = v);
+        // Hàng trang: Trời / Mây & giờ / Nước & ánh sáng
+        final int tabW = (COL_W * 2 + GAP - 2 * 4) / 3;
+        for (int i = 0; i < TAB_KEYS.length; i++) {
+            final int tab = i;
+            this.addRenderableWidget(new GlassButton(leftX + i * (tabW + 4), tabY, tabW, btnH,
+                    Component.translatable(TAB_KEYS[i]), btn -> {
+                page = tab;
+                this.rebuildWidgets();
+            }).setSelected(page == i));
+        }
 
-        // Cột phải
-        toggle(rightX, top, COL_W, btnH, "skylite.menu.fogdist", () -> cfg.fogDistance, v -> cfg.fogDistance = v);
-        cloudHeightButton(rightX, top + rowH, COL_W, btnH);
-        cloudStatusButton(rightX, top + rowH * 2, COL_W, btnH);
-        toggle(rightX, top + rowH * 3, COL_W, btnH, "skylite.menu.waves", () -> cfg.waterWaves, v -> cfg.waterWaves = v);
-        toggle(rightX, top + rowH * 4, COL_W, btnH, "skylite.menu.shine", () -> cfg.waterShine, v -> cfg.waterShine = v);
-        toggle(rightX, top + rowH * 5, COL_W, btnH, "skylite.menu.under", () -> cfg.waterUnder, v -> cfg.waterUnder = v);
+        // Công tắc riêng từng hiệu ứng (khoá khi tắt mod)
+        if (page == 0) {
+            toggle(leftX, top, COL_W, btnH, "skylite.menu.sky", () -> cfg.sky, v -> cfg.sky = v);
+            toggle(leftX, top + rowH, COL_W, btnH, "skylite.menu.fog", () -> cfg.fog, v -> cfg.fog = v);
+            toggle(leftX, top + rowH * 2, COL_W, btnH, "skylite.menu.fogdist", () -> cfg.fogDistance, v -> cfg.fogDistance = v);
+            toggle(rightX, top, COL_W, btnH, "skylite.menu.skygrad", () -> cfg.skyGradient, v -> cfg.skyGradient = v);
+            toggle(rightX, top + rowH, COL_W, btnH, "skylite.menu.stars", () -> cfg.starShader, v -> cfg.starShader = v);
+            toggle(rightX, top + rowH * 2, COL_W, btnH, "skylite.menu.night", () -> cfg.nightSky, v -> cfg.nightSky = v);
+        } else if (page == 1) {
+            toggle(leftX, top, COL_W, btnH, "skylite.menu.clouds", () -> cfg.clouds, v -> cfg.clouds = v);
+            toggle(leftX, top + rowH, COL_W, btnH, "skylite.menu.cloudfx", () -> cfg.cloudShader, v -> cfg.cloudShader = v);
+            toggle(leftX, top + rowH * 2, COL_W, btnH, "skylite.menu.dayglow", () -> cfg.dayGlow, v -> cfg.dayGlow = v);
+            cloudHeightButton(rightX, top, COL_W, btnH);
+            cloudStatusButton(rightX, top + rowH, COL_W, btnH);
+        } else {
+            toggle(leftX, top, COL_W, btnH, "skylite.menu.water", () -> cfg.water, v -> cfg.water = v);
+            toggle(leftX, top + rowH, COL_W, btnH, "skylite.menu.waves", () -> cfg.waterWaves, v -> cfg.waterWaves = v);
+            toggle(leftX, top + rowH * 2, COL_W, btnH, "skylite.menu.shine", () -> cfg.waterShine, v -> cfg.waterShine = v);
+            toggle(rightX, top, COL_W, btnH, "skylite.menu.under", () -> cfg.waterUnder, v -> cfg.waterUnder = v);
+            toggle(rightX, top + rowH, COL_W, btnH, "skylite.menu.light", () -> cfg.light, v -> cfg.light = v);
+            toggle(rightX, top + rowH * 2, COL_W, btnH, "skylite.menu.tint", () -> cfg.biomeTint, v -> cfg.biomeTint = v);
+        }
 
-        // Ghi chú + nút Xong
+        // Ghi chú + công tắc tổng (cột trái) + nút Xong (cột phải)
         final int doneY = this.height - 26;
         this.addRenderableWidget(new StringWidget(0, doneY - 14, this.width, 10,
-                Component.translatable("skylite.menu.reload").withStyle(ChatFormatting.GRAY), this.font));
-        this.addRenderableWidget(new GlassButton(this.width / 2 - 100, doneY, 200, 20,
+                cfg.enabled
+                        ? Component.translatable("skylite.menu.reload").withStyle(ChatFormatting.GRAY)
+                        : Component.translatable("skylite.menu.offnote").withStyle(ChatFormatting.RED), this.font));
+        this.addRenderableWidget(new GlassButton(leftX, doneY, COL_W, 20,
+                label("skylite.menu.master", onOff(cfg.enabled)), b -> {
+            cfg.enabled = !cfg.enabled;
+            cfg.save();
+            this.rebuildWidgets();
+        }).setSelected(cfg.enabled));
+        this.addRenderableWidget(new GlassButton(rightX, doneY, COL_W, 20,
                 Component.translatable("skylite.menu.done"), b -> this.onClose()));
     }
 
@@ -115,20 +149,24 @@ public class SkyLiteScreen extends Screen {
 
     /** Bấm xong tính lại mức đồ hoạ: rebuildWidgets() để nút mức tự sáng đúng hoặc tắt (Tuỳ chỉnh). */
     private void toggle(int x, int y, int w, int h, String key, Supplier<Boolean> get, Consumer<Boolean> set) {
-        this.addRenderableWidget(new GlassButton(x, y, w, h, label(key, onOff(get.get())), b -> {
+        GlassButton button = new GlassButton(x, y, w, h, label(key, onOff(get.get())), b -> {
             set.accept(!get.get());
             cfg.save();
             this.rebuildWidgets();
-        }));
+        });
+        button.active = cfg.enabled;
+        this.addRenderableWidget(button);
     }
 
     private void cloudHeightButton(int x, int y, int w, int h) {
-        this.addRenderableWidget(new GlassButton(x, y, w, h, label("skylite.menu.cloudheight", heightText()), b -> {
+        GlassButton button = new GlassButton(x, y, w, h, label("skylite.menu.cloudheight", heightText()), b -> {
             int i = nearest(CLOUD_HEIGHTS, cfg.cloudHeight);
             cfg.cloudHeight = CLOUD_HEIGHTS[(i + 1) % CLOUD_HEIGHTS.length];
             cfg.save();
             b.setMessage(label("skylite.menu.cloudheight", heightText()));
-        }));
+        });
+        button.active = cfg.enabled;
+        this.addRenderableWidget(button);
     }
 
     /** Mây 3D = chế độ Fancy có sẵn của game. Đổi ngay, không cần vào lại thế giới. */
